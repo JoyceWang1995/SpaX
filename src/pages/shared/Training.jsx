@@ -5,6 +5,7 @@ import { Page, useRole } from '../../components/Shell'
 import { Bar } from '../../components/ui'
 import { FormModal } from '../../components/Overlays'
 import { useStore, TRAINING } from '../../data/store'
+import { capture, posthogLogger } from '../../posthog'
 
 const CATS = ['All', 'Sanitisation', 'Hospitality', 'Therapy tech', 'Quiz']
 const PER_PAGE = 7
@@ -72,7 +73,7 @@ export default function Training() {
 
       {playing && <VideoModal title={playing.title} mins={playing.mins} poster={playing.image} start={progress[playing.id] || 0}
         onProgress={p => setProgress(v => ({ ...v, [playing.id]: Math.max(v[playing.id] || 0, p) }))}
-        onDone={() => { setProgress(v => ({ ...v, [playing.id]: 1 })); notify(`${playing.title} completed · +40 pts`) }}
+        onDone={() => { capture('training_completed', { training_kind: playing.kind }); posthogLogger.info('training_completed', { training_kind: playing.kind }); setProgress(v => ({ ...v, [playing.id]: 1 })); notify(`${playing.title} completed · +40 pts`) }}
         onClose={() => setParams({})} />}
       {add && (
         <FormModal title={role === 'manager' ? 'Add a training video' : 'Request a training'} submit={role === 'manager' ? 'Publish' : 'Send request'} onClose={() => setAdd(false)}
@@ -82,6 +83,11 @@ export default function Training() {
             { name: 'kind', label: 'Type', options: ['Selective', 'Mandatory'] },
           ]}
           onSubmit={v => {
+            capture('training_submitted', {
+              submission_type: role === 'manager' ? 'published' : 'requested',
+              training_kind: v.kind,
+              training_group: v.group,
+            })
             if (role === 'manager') setExtra(x => [...x, { id: 'x' + Date.now(), title: v.title, cat: v.group, group: v.group, kind: v.kind, mins: 10, image: null }])
             setAdd(false); notify(role === 'manager' ? `${v.title} published to the team` : 'Request sent to your manager')
           }} />

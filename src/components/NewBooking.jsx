@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { X, Check, CalendarPlus } from 'lucide-react'
 import { useStore, staffById, therapistOptions } from '../data/store'
 import { Avatar, AiDots, ringColor } from './ui'
+import { capture, posthogLogger } from '../posthog'
 
 export const TREATMENTS = [
   'Deep Tissue Massage', 'Swedish Massage', 'Aromatherapy Massage', 'Hot Stone Therapy', 'Sports Recovery',
@@ -25,6 +26,14 @@ export default function NewBooking({ hour, roomIdx, roomLabel, onClose, onCreate
 
   const create = () => {
     if (!ok) return
+    capture('booking_created', {
+      assignment_method: mode,
+      treatment,
+    })
+    posthogLogger.info('booking_created', {
+      assignment_method: mode,
+      treatment,
+    })
     dispatch({ type: 'addBooking', hour, room: roomIdx, booking: {
       guest: guest.trim(), treatment, notes: notes.trim(), therapist: chosen, state: mode === 'ai' ? 'ai' : 'assigned', due: false,
     } })

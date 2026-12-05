@@ -4,8 +4,9 @@ import {
   ChevronLeft, Search, X, Moon, Sun, LayoutGrid, GraduationCap, CalendarDays, ClipboardList,
   MapPin, DoorOpen, Pause, Play, SkipForward, Repeat, LogOut, Sparkles, Check, UserCheck,
 } from 'lucide-react'
-import { useStore, staffById, scheduleStats, fmtTime } from '../data/store'
+import { useStore, staffById, scheduleStats, fmtTime, WORKSPACE_USERS } from '../data/store'
 import { img } from '../data/assets'
+import { identifyUser, resetUser } from '../posthog'
 import { Avatar, AiDots } from './ui'
 import { SearchOverlay, AssistantPanel } from './Overlays'
 import AssignTasks from './AssignTasks'
@@ -38,6 +39,7 @@ export function Stage({ children }) {
 export function Page({ children, under, bg = 'default', back = true, view, notice = true, nav = 'collapsed', bar = 'full', className = '' }) {
   const { night, toast, assistantOpen, searchOpen, assignOpen, setAssignOpen } = useStore()
   const role = useRole()
+  useEffect(() => identifyUser(WORKSPACE_USERS[role]), [role])
   return (
     <div className={night ? 'night' : ''}>
       <div className={`bg ${bg === 'light' ? 'light' : bg === 'dark' ? 'dark' : ''}`}>
@@ -145,8 +147,8 @@ function AccountMenu({ onClose }) {
             <div style={{ fontSize: 11, color: 'var(--muted)' }}>{role === 'manager' ? 'Spa Manager' : 'Therapist'}</div>
           </div>
         </div>
-        <MenuItem icon={<Repeat size={15} />} onClick={() => { onClose(); nav(`/${other}`) }}>Switch to {other} view</MenuItem>
-        <MenuItem icon={<LogOut size={15} />} onClick={() => { onClose(); nav('/') }}>Sign out</MenuItem>
+        <MenuItem icon={<Repeat size={15} />} onClick={() => { resetUser(); onClose(); nav(`/${other}`) }}>Switch to {other} view</MenuItem>
+        <MenuItem icon={<LogOut size={15} />} onClick={() => { resetUser(); onClose(); nav('/') }}>Sign out</MenuItem>
       </div>
     </>
   )

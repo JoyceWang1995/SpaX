@@ -6,6 +6,7 @@ import { Avatar, Ring, Bar } from '../../components/ui'
 import { FormModal } from '../../components/Overlays'
 import { useStore, taskStats, staffById, TASK_STATUS } from '../../data/store'
 import { img } from '../../data/assets'
+import { capture, posthogLogger } from '../../posthog'
 
 const ME = 'amy'
 
@@ -168,7 +169,7 @@ function ShiftTracker() {
         </div>
       </div>
       <div style={{ position: 'absolute', left: 20, bottom: 18, display: 'flex', gap: 6 }}>
-        <button onClick={() => { setRunning(false); notify(`Shift ended · ${hh}h ${mm}m logged`) }} title="End shift" style={{ width: 28, height: 28, borderRadius: '50%', background: '#fff', display: 'grid', placeItems: 'center' }}>
+        <button onClick={() => { capture('shift_ended', { duration_minutes: Math.round(secs / 60) }); posthogLogger.info('shift_ended', { duration_minutes: Math.round(secs / 60) }); setRunning(false); notify(`Shift ended · ${hh}h ${mm}m logged`) }} title="End shift" style={{ width: 28, height: 28, borderRadius: '50%', background: '#fff', display: 'grid', placeItems: 'center' }}>
           <Square size={9} fill="var(--ink)" color="var(--ink)" />
         </button>
         <button onClick={() => setRunning(r => !r)} title={running ? 'Pause' : 'Resume'} style={{ width: 28, height: 28, borderRadius: '50%', background: 'rgba(0,0,0,.35)', display: 'grid', placeItems: 'center' }}>

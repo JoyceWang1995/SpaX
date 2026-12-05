@@ -12,6 +12,7 @@ import { FormModal } from '../../components/Overlays'
 import { TaskChip, tagLabel, StatusLine } from './Rooms'
 import { useStore, STAFF_PINS, STAFF, staffById, roomSummary, taskStats, PLAN_COLS, PLAN_ROWS, blockFits, freeCell, TASK_STATUS, fmtTime } from '../../data/store'
 import { img } from '../../data/assets'
+import { capture } from '../../posthog'
 
 /*
  * Customisable spa plan: each LG room is a block on a 6 × 4 grid. Clients build their own layout —
@@ -143,6 +144,7 @@ export default function FloorMap() {
   }
   const createRestock = () => {
     const { room, k } = restock
+    capture('restock_task_created', { inventory_type: k })
     dispatch({ type: 'addTask', task: { id: 't-' + Date.now(), title: `Restock ${k}`, room: room.id, location: room.name, due: '12:30', status: 'soon', people: [] } })
     setRestockDone(true)
     setAssignOpen(true)
@@ -385,6 +387,7 @@ export default function FloorMap() {
 
       {draft && <NoteModal where={draft.where} onClose={() => setDraft(null)}
         onSave={n => {
+          capture('note_pinned', { note_kind: n.kind })
           dispatch({ type: 'addNote', note: { id: 'n' + Date.now(), room: draft.room, fx: Math.min(.8, Math.max(.05, draft.fx)), fy: Math.min(.85, Math.max(.15, draft.fy)), by: role === 'manager' ? 'elena' : 'amy', when: 'just now', ...n } })
           setDraft(null); notify(`${n.kind === 'voice' ? 'Voice' : n.kind === 'photo' ? 'Photo' : 'Text'} note pinned in ${n.where}`)
         }} />}

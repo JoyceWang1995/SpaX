@@ -5,6 +5,7 @@ import { RefreshCw, Plus, CalendarPlus, Clock, ChevronUp, ChevronDown, ChevronLe
 import { Page } from '../../components/Shell'
 import { Avatar, AiDots, ringColor } from '../../components/ui'
 import { useStore, SCHEDULE_ROOMS, SCHEDULE_HOURS, staffById, scheduleStats, therapistOptions } from '../../data/store'
+import { capture } from '../../posthog'
 
 // cell colours — the left-hand cards use the same colours as their cells
 // light blue = needs manual assign (same colour as the "manual assign" card); lighter/faded = no manager needed
@@ -49,6 +50,7 @@ export default function Schedule() {
   })
 
   const assign = (h, r, id) => {
+    capture('booking_assigned', { assignment_method: 'manual' })
     dispatch({ type: 'assignBooking', hour: h, room: r, therapist: id })
     if (highlight === 'manual' && stats.manual <= 1) setHighlight(null)
     notify(`${schedule[h][r].guest} assigned to ${staffById[id].name}`)

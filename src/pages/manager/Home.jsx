@@ -5,6 +5,7 @@ import { Page } from '../../components/Shell'
 import { Avatar, AvatarStack, Bar, ringColor } from '../../components/ui'
 import { FormModal } from '../../components/Overlays'
 import { useStore, STAFF, staffById, scheduleStats, SCHEDULE_HOURS } from '../../data/store'
+import { capture } from '../../posthog'
 
 export default function ManagerHome() {
   const nav = useNavigate()
@@ -64,6 +65,7 @@ export default function ManagerHome() {
             { name: 'repeat', label: 'Repeat', options: ['Once', 'Everyday', 'Every Friday'] },
           ]}
           onSubmit={v => {
+            capture('task_created', { creation_source: 'manager_dashboard' })
             dispatch({ type: 'addTask', task: { id: 't-' + Date.now(), title: v.title, location: v.location, due: v.due, repeat: v.repeat === 'Once' ? undefined : v.repeat, status: 'pending', room: null } })
             setModal(null); notify('Task created and sent for AI assignment')
           }} />

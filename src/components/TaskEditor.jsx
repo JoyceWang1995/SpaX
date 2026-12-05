@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore, STAFF, staffById, TEMPLATES, fmtTime, TASK_STATUS, STATUS_ORDER } from '../data/store'
 import { Avatar, AiDots } from './ui'
 import { useRole } from './Shell'
+import { capture } from '../posthog'
 
 const DURATIONS = [5, 10, 15, 20, 30, 45, 60]
 const PRIORITIES = ['Normal', 'High', 'Urgent']
@@ -71,12 +72,20 @@ export default function TaskEditor({ mode, room, staffId, task, onClose }) {
         id: 't-' + Date.now(), title: f.title.trim(), room: room.id, location: room.name, due: f.due, date: f.date,
         duration: +f.duration, priority: f.priority, status: f.priority === 'Urgent' ? 'soon' : 'pending', people: f.people, steps: toSteps(), step: 0,
       } })
+      capture('task_created', {
+        creation_source: 'room_assignment',
+        priority: f.priority.toLowerCase(),
+      })
       notify(`${f.title} assigned to ${first} · ${room.name}`)
     } else {
       dispatch({ type: 'updateTask', task: {
         id: task.id, title: f.title.trim(), location: task.location, due: f.due, date: f.date, duration: +f.duration, priority: f.priority,
         status: f.status, people: f.people, steps: toSteps(),
       } })
+      capture('task_updated', {
+        priority: f.priority.toLowerCase(),
+        status: f.status,
+      })
       notify(`Task updated · ${TASK_STATUS[f.status].label}`)
     }
     onClose()

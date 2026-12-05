@@ -6,6 +6,7 @@ import { Avatar, AvatarStack, Ring, AiDots } from '../../components/ui'
 import { useAssistantReply } from '../../components/Overlays'
 import { VideoModal } from './Training'
 import { useStore, taskStats, TASK_STATUS } from '../../data/store'
+import { capture } from '../../posthog'
 
 const STATUS_TEXT = Object.fromEntries(Object.entries(TASK_STATUS).map(([k, v]) => [k, [v.caps, v.color]]))
 const PER_PAGE = 6
@@ -69,6 +70,9 @@ export default function Tasks() {
       {sel && <SopPanel key={sel.id} t={sel} onVideo={() => setVideo(true)}
         onComplete={() => {
           const last = sel.step + 1 >= sel.steps.length
+          capture(last ? 'task_completed' : 'task_step_completed', {
+            total_steps: sel.steps.length,
+          })
           dispatch({ type: 'completeStep', id: sel.id })
           notify(last ? `${sel.title} completed ✓` : `Step ${String(sel.step + 1).padStart(2, '0')} done`)
         }}
