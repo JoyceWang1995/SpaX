@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { X, MapPin, UserCheck, Clock, Check } from 'lucide-react'
 import { useStore, STAFF, staffById, fmtTime } from '../data/store'
 import { Avatar, AiDots, ringColor } from './ui'
+import { capture } from '../posthog'
 
 // who is usually best placed for a task, by the room it's in (first = suggestion)
 const BY_ROOM = {
@@ -28,6 +29,7 @@ export default function AssignTasks({ onClose }) {
 
   const assign = t => {
     const p = picks[t.id]
+    capture('task_assigned', { assignment_source: 'assignment_panel' })
     dispatch({ type: 'updateTask', task: { id: t.id, people: [p.who], due: p.due } })
     setDone(d => [...d, t.id])
     notify(`${t.title} → ${staffById[p.who].name} · due ${fmtTime(p.due)}`)

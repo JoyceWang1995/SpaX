@@ -18,6 +18,11 @@ export const STAFF = [
 ]
 export const staffById = Object.fromEntries(STAFF.map(s => [s.id, s]))
 
+export const WORKSPACE_USERS = {
+  manager: { id: 'manager', name: 'Hannah Reid', role: 'Spa Manager' },
+  staff: { id: 'amy', name: 'Amy Morgan', role: 'Therapist' },
+}
+
 const SOP_PREP = [
   { title: 'Pre-shift PPE & area clear', body: 'Put on gloves and apron. Clear the treatment area of personal items and the previous guest’s linen.' },
   { title: 'Prepare treatment products', body: 'Check and prepare the products required for this booking.',
